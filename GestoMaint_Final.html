@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F97316">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GestoMaint">
+<title>GestoMaint — Inventaire Maintenance</title>
+<style>
+:root{
+  --bg:#0d1117;--surf:#161b22;--surf2:#1c2330;--bdr:#30363d;
+  --acc:#f97316;--acc2:#fb923c;
+  --green:#22c55e;--gbg:rgba(34,197,94,.13);
+  --yel:#eab308;--ybg:rgba(234,179,8,.13);
+  --red:#ef4444;--rbg:rgba(239,68,68,.13);
+  --blue:#3b82f6;--bbg:rgba(59,130,246,.13);
+  --txt:#e6edf3;--mut:#8b949e;--dim:#484f58;
+  --r:6px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Arial,sans-serif;font-size:14px;display:flex;flex-direction:column;min-height:100vh}
+
+/* HEADER */
+header{background:var(--surf);border-bottom:1px solid var(--bdr);padding:0 14px;height:52px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.logo{font-size:19px;font-weight:800;color:var(--acc);letter-spacing:1px;white-space:nowrap}
+.logo small{color:var(--mut);font-size:10px;font-weight:400;margin-left:4px}
+.hstats{margin-left:auto;display:flex;gap:8px;align-items:center}
+.hpill{background:var(--surf2);border:1px solid var(--bdr);border-radius:20px;padding:3px 9px;font-size:11px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+#btn-install{display:none;background:var(--acc);border:none;border-radius:16px;color:#fff;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;align-items:center;gap:4px}
+
+/* NAV */
+nav{background:var(--surf);border-bottom:1px solid var(--bdr);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
+nav::-webkit-scrollbar{display:none}
+.nb{background:none;border:none;border-bottom:2px solid transparent;color:var(--mut);padding:10px 13px;cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.nb.on{color:var(--acc);border-bottom-color:var(--acc)}
+
+/* MAIN */
+main{padding:14px;max-width:1100px;margin:0 auto;width:100%;flex:1}
+.pg{display:none}.pg.on{display:block}
+
+/* SECTION TITLE */
+.st{font-size:14px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--txt);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.st::before{content:'';width:3px;height:16px;background:var(--acc);border-radius:2px;flex-shrink:0}
+
+/* CARD */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;margin-bottom:12px}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:10px}
+.wide{grid-column:1/-1}
+label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.req{color:var(--acc)}
+input,select,textarea{background:var(--surf2);border:1px solid var(--bdr);border-radius:4px;color:var(--txt);padding:9px 10px;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select option{background:var(--surf2)}
+textarea{resize:vertical;min-height:64px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:4px;padding:9px 16px;cursor:pointer;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;transition:all .15s;touch-action:manipulation}
+.bp{background:var(--acc);color:#fff}.bp:active{background:var(--acc2)}
+.bg{background:var(--green);color:#fff}.bg:active{opacity:.8}
+.br{background:var(--red);color:#fff}.br:active{opacity:.8}
+.bo{background:transparent;border:1px solid var(--bdr);color:var(--mut)}.bo:active{border-color:var(--acc);color:var(--acc)}
+.bbl{background:transparent;border:1px solid var(--blue);color:var(--blue)}
+.sm{padding:5px 10px;font-size:11px}
+.brow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* SEARCH */
+.srow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.si{flex:1;min-width:140px;position:relative}
+.si input{padding-left:30px}
+.sic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bdr);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead{background:var(--surf2)}
+th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--bdr);font-size:12px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:active td{background:rgba(249,115,22,.05)}
+
+/* BADGES */
+.b{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.bn{background:var(--gbg);color:var(--green);border:1px solid rgba(34,197,94,.3)}
+.bu{background:var(--ybg);color:var(--yel);border:1px solid rgba(234,179,8,.3)}
+.bk{background:var(--rbg);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.be{background:var(--bbg);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+
+/* KPI */
+.kg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:500px){.kg{grid-template-columns:repeat(4,1fr)}}
+.kc{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;border-left:3px solid var(--acc)}
+.kl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.kv{font-size:28px;font-weight:800;line-height:1}
+.ks{font-size:10px;color:var(--mut);margin-top:3px}
+
+/* ALERTBOX */
+.ab{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);border-radius:var(--r);padding:11px 13px;margin-bottom:13px}
+.at{color:var(--acc);font-weight:700;font-size:12px;margin-bottom:7px}
+.ai{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(249,115,22,.15);font-size:12px;flex-wrap:wrap}
+.ai:last-child{border-bottom:none}
+
+/* BAR */
+.bw{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.bl{width:50px;font-size:11px;color:var(--mut);flex-shrink:0}
+.bt{flex:1;background:var(--surf2);border-radius:2px;height:7px}
+.bf{height:7px;border-radius:2px;transition:width .5s}
+.bc{width:24px;text-align:right;font-size:12px;font-weight:700;flex-shrink:0}
+
+/* CHIPS */
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--surf2);border:1px solid var(--bdr);border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700;cursor:pointer;color:var(--mut);transition:all .15s;touch-action:manipulation}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* IMPORT ZONE */
+.iz{border:2px dashed var(--bdr);border-radius:var(--r);padding:24px 14px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:13px}
+.iz:active,.iz.drag{border-color:var(--acc);background:rgba(249,115,22,.06)}
+.iz-ico{font-size:30px;margin-bottom:6px}
+.iz p{color:var(--mut);font-size:13px;line-height:1.6}
+.iz strong{color:var(--acc)}
+.ir{background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);padding:12px;font-size:12px;margin-top:10px;display:none}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;align-items:center;justify-content:center;padding:12px}
+.mo.on{display:flex}
+.mdl{background:var(--surf);border:1px solid var(--bdr);border-radius:8px;padding:18px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.mt{font-size:14px;font-weight:700;color:var(--acc);margin-bottom:13px;text-transform:uppercase;letter-spacing:1px}
+.ma{display:flex;gap:8px;justify-content:flex-end;margin-top:13px}
+
+/* INFO BOXES */
+.iblue{background:var(--bbg);border:1px solid rgba(59,130,246,.25);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--blue);margin-bottom:12px}
+.igreen{background:var(--gbg);border:1px solid rgba(34,197,94,.3);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--green);margin-bottom:12px}
+.iorange{background:rgba(249,115,22,.08);border:1px solid rgba(249,115,22,.3);border-radius:var(--r);padding:10px 13px;font-size:12px;color:var(--acc);margin-bottom:12px}
+
+/* TOAST */
+#toast{position:fixed;bottom:18px;right:14px;left:14px;max-width:400px;margin:auto;background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--r);padding:10px 14px;font-size:12px;z-index:999;opacity:0;transform:translateY(60px);transition:all .3s;display:flex;align-items:center;gap:7px;pointer-events:none}
+#toast.on{opacity:1;transform:translateY(0)}
+
+/* EMPTY */
+.empty{text-align:center;padding:30px 14px;color:var(--mut)}
+.empty .ei{font-size:28px;margin-bottom:6px}
+
+/* STEP LIST */
+.step{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.step:last-child{border-bottom:none}
+.sn{background:var(--acc);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
+.st2{font-size:13px;color:var(--txt);line-height:1.5}
+
+@media(max-width:400px){
+  .logo small{display:none}
+  .nb{padding:9px 10px;font-size:10px}
+  th,td{padding:6px 7px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">GestoMaint <small>// Maintenance</small></div>
+  <div class="hstats">
+    <div class="hpill"><div class="dot" style="background:var(--green)"></div><span id="ht">0</span></div>
+    <div class="hpill"><div class="dot" style="background:var(--red)"></div><span id="ha">0 ⚠</span></div>
+    <button id="btn-install" onclick="installApp()">📲 Installer</button>
+  </div>
+</header>
+
+<nav>
+  <button class="nb on" onclick="go('kpi',this)">⬡ KPI</button>
+  <button class="nb" onclick="go('liste',this)">☰ Liste</button>
+  <button class="nb" onclick="go('ajout',this)">＋ Ajouter</button>
+  <button class="nb" onclick="go('filtre',this)">⌕ Filtrer</button>
+  <button class="nb" onclick="go('export',this)">⇩ Export</button>
+  <button class="nb" onclick="go('import',this)">⇪ Import</button>
+  <button class="nb" onclick="go('install',this)">📱 Installer</button>
+</nav>
+
+<main>
+
+<!-- ══ KPI ══ -->
+<div class="pg on" id="pg-kpi">
+  <div class="st">Tableau de bord</div>
+  <div class="kg">
+    <div class="kc" style="border-left-color:var(--txt)">
+      <div class="kl">Total</div>
+      <div class="kv" id="k-tot">0</div><div class="ks">équipements</div>
+    </div>
+    <div class="kc" style="border-left-color:var(--green)">
+      <div class="kl">Neuf</div>
+      <div class="kv" style="color:var(--green)" id="k-n">0</div><div class="ks">en stock</div>
+    </div>
+    <div class="kc" style="border-left-color:var(--yel)">
+      <div class="kl">Usagé</div>
+      <div class="kv" style="color:var(--yel)" id="k-u">0</div><div class="ks">en service</div>
+    </div>
+    <div class="kc" style="border-left-color:var(--red)">
+      <div class="kl">Réparation</div>
+      <div class="kv" style="color:var(--red)" id="k-r">0</div><div class="ks">hors ligne</div>
+    </div>
+  </div>
+  <div id="alert-wrap"></div>
+  <div class="st">Par emplacement</div>
+  <div class="card" id="empl-bars"><div class="empty"><p>Aucune donnée</p></div></div>
+  <div class="st">Derniers ajouts</div>
+  <div class="tw">
+    <table><thead><tr><th>Réf.</th><th>Nom</th><th>État</th><th>Empl.</th><th>Qté</th></tr></thead>
+    <tbody id="kpi-rec"></tbody></table>
+  </div>
+</div>
+
+<!-- ══ LISTE ══ -->
+<div class="pg" id="pg-liste">
+  <div class="st">Liste des équipements</div>
+  <div class="srow">
+    <div class="si">
+      <span class="sic">🔍</span>
+      <input id="ls-kw" placeholder="Rechercher..." oninput="renderListe()">
+    </div>
+    <select id="ls-eta" onchange="renderListe()" style="width:130px">
+      <option value="">Tous états</option>
+      <option>Neuf</option><option>Usagé</option><option>En réparation</option>
+    </select>
+    <select id="ls-emp" onchange="renderListe()" style="width:110px">
+      <option value="">Tous empl.</option>
+      <option>A1</option><option>A2</option><option>A3</option><option>A4</option>
+      <option>BCM</option><option>BCE</option><option>BCC</option><option>B1</option><option>B2</option>
+    </select>
+  </div>
+  <div class="brow" style="margin-bottom:10px">
+    <button class="btn bp sm" onclick="go('ajout',document.querySelectorAll('.nb')[2])">＋ Ajouter</button>
+    <span id="ls-cnt" style="color:var(--mut);font-size:11px"></span>
+  </div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Réf.</th><th>Nom</th><th>Fabricant</th><th>Caract.</th><th>Qté</th><th>État</th><th>Empl.</th><th>Actions</th></tr></thead>
+      <tbody id="ls-tb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ AJOUT ══ -->
+<div class="pg" id="pg-ajout">
+  <div class="st" id="ftitle">Nouvel équipement</div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="fg"><label>Référence <span class="req">*</span></label><input id="f-ref" placeholder="Ex: MO-001"></div>
+      <div class="fg"><label>Nom équipement <span class="req">*</span></label><input id="f-nom" placeholder="Ex: Moteur 5.5kW"></div>
+      <div class="fg"><label>Fabricant</label><input id="f-fab" placeholder="Ex: ABB, SKF..."></div>
+      <div class="fg"><label>Caractéristiques</label><input id="f-car" placeholder="Ex: 5.5kW, 400V, IP55"></div>
+      <div class="fg"><label>Quantité <span class="req">*</span></label><input type="number" id="f-qte" value="1" min="0"></div>
+      <div class="fg"><label>Unité</label>
+        <select id="f-uni"><option>Pcs</option><option>Jeu</option><option>Lot</option><option>Kg</option><option>L</option><option>m</option><option>Boîte</option></select>
+      </div>
+      <div class="fg"><label>État <span class="req">*</span></label>
+        <select id="f-eta"><option>Neuf</option><option>Usagé</option><option>En réparation</option></select>
+      </div>
+      <div class="fg"><label>Emplacement <span class="req">*</span></label>
+        <select id="f-emp">
+          <option>A1</option><option>A2</option><option>A3</option><option>A4</option>
+          <option>BCM</option><option>BCE</option><option>BCC</option><option>B1</option><option>B2</option>
+        </select>
+      </div>
+      <div class="fg wide"><label>Observations</label><textarea id="f-obs" placeholder="Notes, historique..."></textarea></div>
+    </div>
+    <input type="hidden" id="f-id">
+    <div class="brow">
+      <button class="btn bp" onclick="saveEquip()">✔ Enregistrer</button>
+      <button class="btn bo" onclick="resetForm()">↺ Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FILTRE ══ -->
+<div class="pg" id="pg-filtre">
+  <div class="st">Filtres avancés</div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="fg"><label>Mot-clé</label><input id="r-kw" placeholder="Ref, nom, fabricant..." oninput="doFiltre()"></div>
+      <div class="fg"><label>Fabricant</label><input id="r-fab" placeholder="Ex: ABB..." oninput="doFiltre()"></div>
+      <div class="fg"><label>Caractéristiques</label><input id="r-car" placeholder="Ex: 5.5kW..." oninput="doFiltre()"></div>
+      <div class="fg"><label>Quantité min.</label><input type="number" id="r-qmin" placeholder="0" min="0" oninput="doFiltre()"></div>
+    </div>
+    <label style="display:block;margin-bottom:5px">État</label>
+    <div class="chips">
+      <span class="chip on" data-g="eta" data-v="" onclick="pickChip(this)">Tous</span>
+      <span class="chip" data-g="eta" data-v="Neuf" onclick="pickChip(this)">Neuf</span>
+      <span class="chip" data-g="eta" data-v="Usagé" onclick="pickChip(this)">Usagé</span>
+      <span class="chip" data-g="eta" data-v="En réparation" onclick="pickChip(this)">En réparation</span>
+    </div>
+    <label style="display:block;margin-bottom:5px">Emplacement</label>
+    <div class="chips">
+      <span class="chip on" data-g="emp" data-v="" onclick="pickChip(this)">Tous</span>
+      <span class="chip" data-g="emp" data-v="A1" onclick="pickChip(this)">A1</span>
+      <span class="chip" data-g="emp" data-v="A2" onclick="pickChip(this)">A2</span>
+      <span class="chip" data-g="emp" data-v="A3" onclick="pickChip(this)">A3</span>
+      <span class="chip" data-g="emp" data-v="A4" onclick="pickChip(this)">A4</span>
+      <span class="chip" data-g="emp" data-v="BCM" onclick="pickChip(this)">BCM</span>
+      <span class="chip" data-g="emp" data-v="BCE" onclick="pickChip(this)">BCE</span>
+      <span class="chip" data-g="emp" data-v="BCC" onclick="pickChip(this)">BCC</span>
+      <span class="chip" data-g="emp" data-v="B1" onclick="pickChip(this)">B1</span>
+      <span class="chip" data-g="emp" data-v="B2" onclick="pickChip(this)">B2</span>
+    </div>
+    <div class="brow" style="margin-top:6px">
+      <button class="btn bo sm" onclick="resetFiltre()">✕ Effacer</button>
+      <span id="r-cnt" style="color:var(--mut);font-size:11px"></span>
+    </div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Réf.</th><th>Nom</th><th>Fabricant</th><th>Caract.</th><th>Qté</th><th>État</th><th>Empl.</th><th>Actions</th></tr></thead>
+    <tbody id="r-tb"></tbody>
+  </table></div>
+</div>
+
+<!-- ══ EXPORT ══ -->
+<div class="pg" id="pg-export">
+  <div class="st">Export Excel</div>
+  <div class="iblue">⇩ Génère un fichier <strong>.csv</strong> compatible Excel, LibreOffice et Google Sheets. S'enregistre dans vos <strong>Téléchargements</strong>.</div>
+  <div class="card">
+    <div class="fgrid">
+      <div class="fg"><label>Filtrer par état</label>
+        <select id="ex-eta"><option value="">Tous les états</option><option>Neuf</option><option>Usagé</option><option>En réparation</option></select>
+      </div>
+      <div class="fg"><label>Filtrer par emplacement</label>
+        <select id="ex-emp">
+          <option value="">Tous</option>
+          <option>A1</option><option>A2</option><option>A3</option><option>A4</option>
+          <option>BCM</option><option>BCE</option><option>BCC</option><option>B1</option><option>B2</option>
+        </select>
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn bg" onclick="exportCSV()">⇩ Télécharger CSV (Excel)</button>
+      <button class="btn bo" onclick="previewExport()">👁 Aperçu</button>
+      <span id="ex-cnt" style="color:var(--mut);font-size:11px"></span>
+    </div>
+  </div>
+  <div id="ex-prev" style="display:none;margin-top:12px">
+    <div class="st">Aperçu</div>
+    <div class="tw"><table>
+      <thead><tr><th>Réf.</th><th>Nom</th><th>Fabricant</th><th>Caract.</th><th>Qté</th><th>Unité</th><th>État</th><th>Empl.</th><th>Obs.</th></tr></thead>
+      <tbody id="ex-tb"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ══ IMPORT ══ -->
+<div class="pg" id="pg-import">
+  <div class="st">Import fichier Excel / CSV</div>
+  <div class="iorange">⇪ Importez un fichier <strong>.csv</strong> ou <strong>.xlsx</strong> existant. L'application reconnaît automatiquement les colonnes.</div>
+
+  <div class="iz" id="drop-zone" onclick="document.getElementById('fi').click()"
+    ondragover="event.preventDefault();this.classList.add('drag')"
+    ondragleave="this.classList.remove('drag')"
+    ondrop="handleDrop(event)">
+    <div class="iz-ico">📂</div>
+    <p><strong>Appuyer ici</strong> pour choisir un fichier</p>
+    <p>ou glisser-déposer</p>
+    <p style="margin-top:6px;font-size:11px;color:var(--dim)">Formats : .csv — .xlsx (si support navigateur)</p>
+  </div>
+  <input type="file" id="fi" accept=".csv,.xlsx,.xls" style="display:none" onchange="handleFileInput(this)">
+
+  <div class="ir" id="imp-result">
+    <div id="imp-info"></div>
+    <div id="imp-prev-wrap" style="display:none;margin-top:10px">
+      <div style="font-size:12px;font-weight:700;color:var(--txt);margin-bottom:6px" id="imp-title"></div>
+      <div class="tw" style="max-height:220px;overflow-y:auto">
+        <table><thead><tr><th>Réf.</th><th>Nom</th><th>Fab.</th><th>Caract.</th><th>Qté</th><th>État</th><th>Empl.</th></tr></thead>
+        <tbody id="imp-tb"></tbody></table>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:none;flex-wrap:wrap;gap:8px" id="imp-act">
+      <button class="btn bp sm" id="btn-iadd" onclick="doImport('add')">＋ Ajouter à l'inventaire</button>
+      <button class="btn br sm" id="btn-irep" onclick="doImport('replace')">↺ Remplacer tout</button>
+      <button class="btn bo sm" onclick="resetImport()">✕ Annuler</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:10px">📋 Noms de colonnes acceptés</div>
+    <div class="tw"><table>
+      <thead><tr><th>Champ</th><th>Noms acceptés dans le fichier</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color:var(--acc)">Référence *</strong></td><td style="color:var(--mut);font-size:11px">Reference, Ref, Code, ID</td></tr>
+        <tr><td><strong style="color:var(--acc)">Nom *</strong></td><td style="color:var(--mut);font-size:11px">Nom, Designation, Description, Libelle</td></tr>
+        <tr><td><strong>Fabricant</strong></td><td style="color:var(--mut);font-size:11px">Fabricant, Marque, Constructeur</td></tr>
+        <tr><td><strong>Caractéristiques</strong></td><td style="color:var(--mut);font-size:11px">Caracteristiques, Caract, Specs</td></tr>
+        <tr><td><strong>Quantité</strong></td><td style="color:var(--mut);font-size:11px">Quantite, Qte, Qty, Stock</td></tr>
+        <tr><td><strong>Unité</strong></td><td style="color:var(--mut);font-size:11px">Unite, Unit, UdM</td></tr>
+        <tr><td><strong>État</strong></td><td style="color:var(--mut);font-size:11px">Etat, Condition, Status</td></tr>
+        <tr><td><strong>Emplacement</strong></td><td style="color:var(--mut);font-size:11px">Emplacement, Zone, Localisation</td></tr>
+        <tr><td><strong>Observations</strong></td><td style="color:var(--mut);font-size:11px">Observations, Obs, Remarques, Notes</td></tr>
+      </tbody>
+    </table></div>
+    <p style="font-size:11px;color:var(--mut);margin-top:8px">💡 Conseil : exportez d'abord depuis GestoMaint → vous obtenez un modèle parfait à remplir puis réimporter.</p>
+  </div>
+</div>
+
+<!-- ══ INSTALLER ══ -->
+<div class="pg" id="pg-install">
+  <div class="st">Installer sur Android</div>
+  <div class="igreen">✓ Une fois installée, l'application fonctionne <strong>100% hors ligne</strong> et accède à tous vos fichiers.</div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px">📱 Méthode 1 — Bouton automatique (recommandé)</div>
+    <div class="step"><div class="sn">1</div><div class="st2">Ouvrir ce fichier dans <strong>Chrome</strong> sur Android</div></div>
+    <div class="step"><div class="sn">2</div><div class="st2">Attendre quelques secondes — le bouton <strong>📲 Installer</strong> apparaît dans la barre de titre</div></div>
+    <div class="step"><div class="sn">3</div><div class="st2">Appuyer sur <strong>📲 Installer</strong> et confirmer</div></div>
+    <div class="step"><div class="sn">4</div><div class="st2">L'icône <strong>GestoMaint</strong> apparaît sur l'écran d'accueil ✓</div></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px">📱 Méthode 2 — Menu Chrome (toujours disponible)</div>
+    <div class="step"><div class="sn">1</div><div class="st2">Dans Chrome, appuyer sur le menu <strong>⋮</strong> (3 points en haut à droite)</div></div>
+    <div class="step"><div class="sn">2</div><div class="st2">Sélectionner <strong>"Ajouter à l'écran d'accueil"</strong></div></div>
+    <div class="step"><div class="sn">3</div><div class="st2">Appuyer sur <strong>"Ajouter"</strong> pour confirmer</div></div>
+    <div class="step"><div class="sn">4</div><div class="st2">L'icône GestoMaint apparaît sur votre bureau Android ✓</div></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px">💾 Pour l'import/export de fichiers Excel</div>
+    <div class="step"><div class="sn">1</div><div class="st2"><strong>Export</strong> → onglet Export → "Télécharger CSV" → le fichier va dans <strong>Téléchargements</strong></div></div>
+    <div class="step"><div class="sn">2</div><div class="st2"><strong>Import</strong> → onglet Import → appuyer sur la zone → Android ouvre le gestionnaire de fichiers → choisir votre fichier</div></div>
+    <div class="step"><div class="sn">3</div><div class="st2">Si Chrome demande l'autorisation d'accès aux fichiers → appuyer <strong>Autoriser</strong></div></div>
+  </div>
+
+  <button class="btn bp" onclick="installApp()" style="width:100%;justify-content:center;padding:14px;font-size:14px">
+    📲 Installer maintenant
+  </button>
+</div>
+
+</main>
+
+<!-- MODAL MODIFIER -->
+<div class="mo" id="m-edit">
+  <div class="mdl">
+    <div class="mt">✎ Modifier l'équipement</div>
+    <div class="fgrid">
+      <div class="fg"><label>Référence</label><input id="m-ref"></div>
+      <div class="fg"><label>Nom équipement</label><input id="m-nom"></div>
+      <div class="fg"><label>Fabricant</label><input id="m-fab"></div>
+      <div class="fg"><label>Caractéristiques</label><input id="m-car"></div>
+      <div class="fg"><label>Quantité</label><input type="number" id="m-qte" min="0"></div>
+      <div class="fg"><label>Unité</label>
+        <select id="m-uni"><option>Pcs</option><option>Jeu</option><option>Lot</option><option>Kg</option><option>L</option><option>m</option><option>Boîte</option></select>
+      </div>
+      <div class="fg"><label>État</label>
+        <select id="m-eta"><option>Neuf</option><option>Usagé</option><option>En réparation</option></select>
+      </div>
+      <div class="fg"><label>Emplacement</label>
+        <select id="m-emp">
+          <option>A1</option><option>A2</option><option>A3</option><option>A4</option>
+          <option>BCM</option><option>BCE</option><option>BCC</option><option>B1</option><option>B2</option>
+        </select>
+      </div>
+      <div class="fg wide"><label>Observations</label><textarea id="m-obs" rows="2"></textarea></div>
+    </div>
+    <input type="hidden" id="m-id">
+    <div class="ma">
+      <button class="btn bo sm" onclick="closeM('m-edit')">Annuler</button>
+      <button class="btn bp sm" onclick="saveEdit()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUPPRIMER -->
+<div class="mo" id="m-del">
+  <div class="mdl">
+    <div class="mt">⚠ Confirmer la suppression</div>
+    <div style="background:var(--rbg);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:12px;font-size:13px;margin-bottom:4px" id="m-del-txt"></div>
+    <div class="ma">
+      <button class="btn bo sm" onclick="closeM('m-del')">Annuler</button>
+      <button class="btn br sm" onclick="doDelete()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════
+const SEUIL = 3;
+let db = [];
+let delTarget = null;
+let importData = [];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+function loadDB(){
+  try { db = JSON.parse(localStorage.getItem('gm_v3') || '[]'); } catch(e){ db=[]; }
+  if(!Array.isArray(db)) db = [];
+}
+
+function saveDB(){
+  try { localStorage.setItem('gm_v3', JSON.stringify(db)); } catch(e){ toast('Erreur sauvegarde mémoire','err'); }
+  updateHeader();
+}
+
+// Données démo au premier lancement
+function loadDemo(){
+  db = [
+    {id:uid(),ref:'MO-001',nom:'Moteur électrique 5.5kW',fab:'ABB',car:'5.5kW 400V IP55 1450rpm',qte:2,uni:'Pcs',eta:'Neuf',emp:'A1',obs:'Révisé 01/2024',date:Date.now()},
+    {id:uid(),ref:'PO-012',nom:'Pompe centrifuge 15m³/h',fab:'Grundfos',car:'CM15-3 / 15m³/h / 3bar',qte:1,uni:'Pcs',eta:'Usagé',emp:'A2',obs:'Joint à surveiller',date:Date.now()},
+    {id:uid(),ref:'CO-023',nom:'Compresseur air 200L',fab:'Atlas Copco',car:'GA15 / 15kW / 200L',qte:1,uni:'Pcs',eta:'En réparation',emp:'BCM',obs:'Soupape défectueuse',date:Date.now()},
+    {id:uid(),ref:'RB-045',nom:'Roulement 6205-2RS',fab:'SKF',car:'d25×D52×B15 / 2RS',qte:2,uni:'Pcs',eta:'Neuf',emp:'B1',obs:'Stock sécurité',date:Date.now()},
+    {id:uid(),ref:'VA-034',nom:'Variateur fréquence 7.5kW',fab:'Schneider',car:'ATV320 / 7.5kW / 400V',qte:3,uni:'Pcs',eta:'Neuf',emp:'BCE',obs:'',date:Date.now()},
+    {id:uid(),ref:'FL-012',nom:'Filtre hydraulique HP',fab:'Parker',car:'10 microns / HP série',qte:2,uni:'Pcs',eta:'Usagé',emp:'BCC',obs:'Remplacement dans 3 mois',date:Date.now()},
+    {id:uid(),ref:'JT-089',nom:'Joint torique D50',fab:'Freudenberg',car:'D50 / NBR / 70 shore',qte:0,uni:'Pcs',eta:'Neuf',emp:'B2',obs:'RUPTURE DE STOCK',date:Date.now()},
+    {id:uid(),ref:'CA-056',nom:'Câble 4×6mm²',fab:'Nexans',car:'H07RN-F / 4×6mm²',qte:1,uni:'Lot',eta:'Neuf',emp:'A3',obs:'',date:Date.now()},
+    {id:uid(),ref:'CL-007',nom:'Clé dynamométrique 60Nm',fab:'Facom',car:'60-330Nm / 3/4 pouce',qte:1,uni:'Pcs',eta:'Usagé',emp:'A4',obs:'Calibré 01/2024',date:Date.now()},
+  ];
+  saveDB();
+}
+
+loadDB();
+if(db.length === 0) loadDemo();
+
+// ══════════════════════════════════════════
+// HEADER
+// ══════════════════════════════════════════
+function updateHeader(){
+  document.getElementById('ht').textContent = db.length + ' équip.';
+  const al = db.filter(e => e.qte <= SEUIL).length;
+  document.getElementById('ha').textContent = al + ' ⚠';
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+function go(id, btn){
+  document.querySelectorAll('.pg').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+  document.getElementById('pg-' + id).classList.add('on');
+  if(btn) btn.classList.add('on');
+  else {
+    const map = {kpi:0,liste:1,ajout:2,filtre:3,export:4,import:5,install:6};
+    const idx = map[id];
+    if(idx !== undefined) document.querySelectorAll('.nb')[idx]?.classList.add('on');
+  }
+  if(id==='kpi')    renderKPI();
+  if(id==='liste')  renderListe();
+  if(id==='filtre') doFiltre();
+  if(id==='ajout')  resetForm();
+  if(id==='import') resetImport();
+}
+
+// ══════════════════════════════════════════
+// KPI
+// ══════════════════════════════════════════
+function renderKPI(){
+  const tot=db.length, n=db.filter(e=>e.eta==='Neuf').length,
+        u=db.filter(e=>e.eta==='Usagé').length, r=db.filter(e=>e.eta==='En réparation').length;
+  document.getElementById('k-tot').textContent = tot;
+  document.getElementById('k-n').textContent   = n;
+  document.getElementById('k-u').textContent   = u;
+  document.getElementById('k-r').textContent   = r;
+
+  // Alertes
+  const alertes = db.filter(e => e.qte <= SEUIL);
+  const aw = document.getElementById('alert-wrap');
+  if(alertes.length){
+    aw.innerHTML = `<div class="ab">
+      <div class="at">⚠ ${alertes.length} équipement(s) en stock minimum (seuil ≤ ${SEUIL})</div>
+      ${alertes.map(e=>`<div class="ai">
+        <code style="color:var(--acc);font-weight:700">${e.ref}</code>
+        <span>${e.nom}</span>
+        <span style="margin-left:auto;color:${e.qte===0?'var(--red)':'var(--yel)'};font-weight:700">Qté: ${e.qte} ${e.uni}</span>
+      </div>`).join('')}
+    </div>`;
+  } else {
+    aw.innerHTML = `<div class="igreen" style="margin-bottom:12px">✓ Tous les stocks sont au-dessus du seuil (${SEUIL})</div>`;
+  }
+
+  // Barres emplacement
+  const empls = ['A1','A2','A3','A4','BCM','BCE','BCC','B1','B2'];
+  const ec = {}; empls.forEach(e => ec[e] = db.filter(x=>x.emp===e).length);
+  const mx = Math.max(...Object.values(ec), 1);
+  document.getElementById('empl-bars').innerHTML = empls.map(e =>
+    `<div class="bw"><div class="bl">${e}</div>
+     <div class="bt"><div class="bf" style="width:${(ec[e]/mx*100).toFixed(0)}%;background:var(--blue)"></div></div>
+     <div class="bc" style="color:var(--blue)">${ec[e]}</div></div>`
+  ).join('');
+
+  // Récents
+  const rec = [...db].sort((a,b)=>b.date-a.date).slice(0,5);
+  document.getElementById('kpi-rec').innerHTML = rec.length
+    ? rec.map(e=>`<tr>
+        <td><code style="color:var(--acc)">${e.ref}</code></td>
+        <td>${e.nom}</td><td>${etBadge(e.eta)}</td>
+        <td><span class="b be">${e.emp}</span></td>
+        <td><strong>${e.qte}</strong> ${e.uni}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="5"><div class="empty"><p>Aucun équipement</p></div></td></tr>`;
+}
+
+// ══════════════════════════════════════════
+// LISTE
+// ══════════════════════════════════════════
+function renderListe(){
+  const kw = (document.getElementById('ls-kw').value||'').toLowerCase();
+  const eta = document.getElementById('ls-eta').value;
+  const emp = document.getElementById('ls-emp').value;
+  const f = db.filter(e => {
+    const m = !kw || [e.ref,e.nom,e.fab,e.car,e.obs].join(' ').toLowerCase().includes(kw);
+    return m && (!eta||e.eta===eta) && (!emp||e.emp===emp);
+  });
+  document.getElementById('ls-cnt').textContent = f.length + ' / ' + db.length;
+  const tb = document.getElementById('ls-tb');
+  if(!f.length){ tb.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="ei">🔍</div><p>Aucun résultat</p></div></td></tr>`; return; }
+  tb.innerHTML = f.map(e=>`<tr>
+    <td><code style="color:var(--acc);font-weight:700">${e.ref}</code></td>
+    <td style="font-weight:500">${e.nom}</td>
+    <td style="color:var(--mut)">${e.fab||'—'}</td>
+    <td style="color:var(--mut);font-size:11px;max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${e.car||'—'}</td>
+    <td style="text-align:center;white-space:nowrap">
+      <strong style="color:${e.qte<=SEUIL?'var(--red)':'inherit'}">${e.qte}</strong> <span style="color:var(--dim)">${e.uni}</span>
+      ${e.qte<=SEUIL?'<br><span style="color:var(--red);font-size:9px">⚠ bas</span>':''}
+    </td>
+    <td>${etBadge(e.eta)}</td>
+    <td><span class="b be">${e.emp}</span></td>
+    <td><div style="display:flex;gap:3px">
+      <button class="btn bo sm" onclick="openEdit('${e.id}')">✎</button>
+      <button class="btn br sm" onclick="openDel('${e.id}')">✕</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════════════════════════════════════════
+// AJOUT / MODIFICATION
+// ══════════════════════════════════════════
+function saveEquip(){
+  const ref = document.getElementById('f-ref').value.trim();
+  const nom = document.getElementById('f-nom').value.trim();
+  if(!ref || !nom){ toast('Référence et Nom sont obligatoires','err'); return; }
+  const editId = document.getElementById('f-id').value;
+  const data = {
+    ref, nom,
+    fab: document.getElementById('f-fab').value.trim(),
+    car: document.getElementById('f-car').value.trim(),
+    qte: parseInt(document.getElementById('f-qte').value)||0,
+    uni: document.getElementById('f-uni').value,
+    eta: document.getElementById('f-eta').value,
+    emp: document.getElementById('f-emp').value,
+    obs: document.getElementById('f-obs').value.trim()
+  };
+  if(editId){
+    const i = db.findIndex(e=>e.id===editId);
+    if(i>=0){ db[i]={...db[i],...data}; saveDB(); toast('Équipement mis à jour ✓','ok'); resetForm(); renderKPI(); }
+  } else {
+    if(db.find(e=>e.ref===ref)){ toast(`La référence "${ref}" existe déjà`,'err'); return; }
+    db.push({id:uid(),...data,date:Date.now()});
+    saveDB(); toast(`"${ref}" ajouté ✓`,'ok'); resetForm(); renderKPI();
+  }
+}
+
+function resetForm(){
+  ['f-ref','f-nom','f-fab','f-car','f-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-qte').value='1';
+  document.getElementById('f-uni').value='Pcs';
+  document.getElementById('f-eta').value='Neuf';
+  document.getElementById('f-emp').value='A1';
+  document.getElementById('f-id').value='';
+  document.getElementById('ftitle').textContent='Nouvel équipement';
+}
+
+// ══════════════════════════════════════════
+// MODAL MODIFIER
+// ══════════════════════════════════════════
+function openEdit(id){
+  const e = db.find(x=>x.id===id); if(!e) return;
+  document.getElementById('m-id').value  = id;
+  document.getElementById('m-ref').value = e.ref;
+  document.getElementById('m-nom').value = e.nom;
+  document.getElementById('m-fab').value = e.fab||'';
+  document.getElementById('m-car').value = e.car||'';
+  document.getElementById('m-qte').value = e.qte;
+  document.getElementById('m-uni').value = e.uni;
+  document.getElementById('m-eta').value = e.eta;
+  document.getElementById('m-emp').value = e.emp;
+  document.getElementById('m-obs').value = e.obs||'';
+  openM('m-edit');
+}
+function saveEdit(){
+  const id = document.getElementById('m-id').value;
+  const i  = db.findIndex(e=>e.id===id); if(i<0) return;
+  db[i] = {...db[i],
+    ref: document.getElementById('m-ref').value.trim(),
+    nom: document.getElementById('m-nom').value.trim(),
+    fab: document.getElementById('m-fab').value.trim(),
+    car: document.getElementById('m-car').value.trim(),
+    qte: parseInt(document.getElementById('m-qte').value)||0,
+    uni: document.getElementById('m-uni').value,
+    eta: document.getElementById('m-eta').value,
+    emp: document.getElementById('m-emp').value,
+    obs: document.getElementById('m-obs').value.trim()
+  };
+  saveDB(); closeM('m-edit'); renderListe(); doFiltre(); renderKPI(); toast('Modifié ✓','ok');
+}
+
+// ══════════════════════════════════════════
+// SUPPRESSION
+// ══════════════════════════════════════════
+function openDel(id){
+  delTarget = id;
+  const e = db.find(x=>x.id===id);
+  document.getElementById('m-del-txt').textContent = `Supprimer "${e?.ref} — ${e?.nom}" ? Action irréversible.`;
+  openM('m-del');
+}
+function doDelete(){
+  db = db.filter(e=>e.id!==delTarget);
+  delTarget = null; saveDB(); closeM('m-del');
+  renderListe(); doFiltre(); renderKPI(); toast('Équipement supprimé','info');
+}
+
+// ══════════════════════════════════════════
+// FILTRE
+// ══════════════════════════════════════════
+function pickChip(el){
+  document.querySelectorAll(`.chip[data-g="${el.dataset.g}"]`).forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); doFiltre();
+}
+function doFiltre(){
+  const kw  = (document.getElementById('r-kw').value||'').toLowerCase();
+  const fab = (document.getElementById('r-fab').value||'').toLowerCase();
+  const car = (document.getElementById('r-car').value||'').toLowerCase();
+  const qmin= parseInt(document.getElementById('r-qmin').value)||0;
+  const eta = document.querySelector('.chip.on[data-g="eta"]')?.dataset.v||'';
+  const emp = document.querySelector('.chip.on[data-g="emp"]')?.dataset.v||'';
+  const res = db.filter(e=>{
+    const mkw  = !kw  || [e.ref,e.nom,e.fab,e.car,e.obs].join(' ').toLowerCase().includes(kw);
+    const mfab = !fab || (e.fab||'').toLowerCase().includes(fab);
+    const mcar = !car || (e.car||'').toLowerCase().includes(car);
+    return mkw && mfab && mcar && e.qte>=qmin && (!eta||e.eta===eta) && (!emp||e.emp===emp);
+  });
+  document.getElementById('r-cnt').textContent = `${res.length} / ${db.length}`;
+  const tb = document.getElementById('r-tb');
+  if(!res.length){ tb.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="ei">🔍</div><p>Aucun résultat</p></div></td></tr>`; return; }
+  tb.innerHTML = res.map(e=>`<tr>
+    <td><code style="color:var(--acc);font-weight:700">${e.ref}</code></td>
+    <td>${e.nom}</td>
+    <td style="color:var(--mut)">${e.fab||'—'}</td>
+    <td style="color:var(--mut);font-size:11px">${e.car||'—'}</td>
+    <td style="text-align:center"><strong>${e.qte}</strong> ${e.uni}</td>
+    <td>${etBadge(e.eta)}</td>
+    <td><span class="b be">${e.emp}</span></td>
+    <td><div style="display:flex;gap:3px">
+      <button class="btn bo sm" onclick="openEdit('${e.id}')">✎</button>
+      <button class="btn br sm" onclick="openDel('${e.id}')">✕</button>
+    </div></td>
+  </tr>`).join('');
+}
+function resetFiltre(){
+  ['r-kw','r-fab','r-car','r-qmin'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v===''));
+  doFiltre();
+}
+
+// ══════════════════════════════════════════
+// EXPORT CSV
+// ══════════════════════════════════════════
+function getExData(){
+  const eta=document.getElementById('ex-eta').value;
+  const emp=document.getElementById('ex-emp').value;
+  return db.filter(e=>(!eta||e.eta===eta)&&(!emp||e.emp===emp));
+}
+function previewExport(){
+  const d=getExData();
+  document.getElementById('ex-prev').style.display='block';
+  document.getElementById('ex-cnt').textContent=d.length+' équipement(s)';
+  const tb=document.getElementById('ex-tb');
+  if(!d.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty"><p>Aucune donnée</p></div></td></tr>`;return;}
+  tb.innerHTML=d.map(e=>`<tr>
+    <td><code style="color:var(--acc)">${e.ref}</code></td>
+    <td>${e.nom}</td><td>${e.fab||''}</td><td>${e.car||''}</td>
+    <td>${e.qte}</td><td>${e.uni}</td>
+    <td>${etBadge(e.eta)}</td><td><span class="b be">${e.emp}</span></td>
+    <td style="font-size:11px;color:var(--mut)">${e.obs||''}</td>
+  </tr>`).join('');
+}
+function exportCSV(){
+  const d=getExData();
+  if(!d.length){toast('Aucune donnée à exporter','err');return;}
+  const h=['Reference','Nom equipement','Fabricant','Caracteristiques','Quantite','Unite','Etat','Emplacement','Observations'];
+  const rows=d.map(e=>[e.ref,e.nom,e.fab||'',e.car||'',e.qte,e.uni,e.eta,e.emp,(e.obs||'').replace(/;/g,',').replace(/\n/g,' ')]
+    .map(v=>`"${v}"`).join(';'));
+  const csv='\uFEFF'+[h.join(';'),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=`GestoMaint_Inventaire_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  document.getElementById('ex-cnt').textContent=d.length+' exportés';
+  toast(`Export réussi — ${d.length} équipements`,'ok');
+}
+
+// ══════════════════════════════════════════
+// IMPORT CSV / XLSX
+// ══════════════════════════════════════════
+const COL_ALIASES = {
+  ref:['reference','ref','code','code article','id','identifiant','code_article'],
+  nom:['nom','nom equipement','designation','description','libelle','nom_equipement'],
+  fab:['fabricant','marque','constructeur','fournisseur','brand'],
+  car:['caracteristiques','caract','specs','specification','details','caracteristique'],
+  qte:['quantite','qte','qty','stock','quantite en stock','quantite_en_stock'],
+  uni:['unite','unit','udm','unite de mesure','unite_de_mesure'],
+  eta:['etat','etat equipement','condition','status','etat_equipement'],
+  emp:['emplacement','localisation','zone','location','position'],
+  obs:['observations','obs','remarques','notes','commentaires']
+};
+const VALID_ETA = ['Neuf','Usagé','En réparation'];
+const VALID_EMP = ['A1','A2','A3','A4','BCM','BCE','BCC','B1','B2'];
+
+function norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim(); }
+
+function detectCol(h){ const n=norm(h); for(const [f,a] of Object.entries(COL_ALIASES)){ if(a.includes(n)) return f; } return null; }
+
+function handleDrop(e){
+  e.preventDefault(); document.getElementById('drop-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0]; if(f) processFile(f);
+}
+function handleFileInput(inp){ const f=inp.files[0]; if(f) processFile(f); inp.value=''; }
+
+function processFile(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(!['csv','xlsx','xls'].includes(ext)){ toast('Format non supporté. Utiliser .csv ou .xlsx','err'); return; }
+  const reader=new FileReader();
+  if(ext==='csv'){
+    reader.onload=e=>parseCSV(e.target.result, file.name);
+    reader.readAsText(file,'UTF-8');
+  } else {
+    // XLSX : nécessite SheetJS — sinon on guide l'utilisateur
+    reader.onload=e=>{
+      try {
+        if(typeof XLSX !== 'undefined'){
+          const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+          const ws=wb.Sheets[wb.SheetNames[0]];
+          const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+          if(rows.length<2){ toast('Fichier vide','err'); return; }
+          parseRows(rows, file.name);
+        } else {
+          showXlsxFallback(file.name);
+        }
+      } catch(err){ toast('Erreur lecture : '+err.message,'err'); }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+}
+
+function showXlsxFallback(name){
+  const ir=document.getElementById('imp-result');
+  ir.style.display='block';
+  document.getElementById('imp-info').innerHTML=`
+    <div style="background:var(--ybg);border:1px solid rgba(234,179,8,.3);border-radius:4px;padding:12px;font-size:12px;color:var(--yel)">
+      ⚠ <strong>Fichier .xlsx détecté : "${name}"</strong><br><br>
+      L'import direct de .xlsx nécessite une connexion internet (librairie SheetJS).<br><br>
+      <strong>Solution simple :</strong> Ouvrez votre fichier dans Excel ou LibreOffice,
+      puis enregistrez-le en <strong>CSV (séparateur : point-virgule)</strong>.<br>
+      Ensuite ré-importez le fichier .csv ici.<br><br>
+      💡 Ou utilisez la fonction <strong>Export → Télécharger CSV</strong> pour obtenir un modèle.
+    </div>`;
+  document.getElementById('imp-prev-wrap').style.display='none';
+  document.getElementById('imp-act').style.display='none';
+}
+
+function parseCSV(text, filename){
+  // Détecter séparateur : ; ou ,
+  const firstLine = text.split('\n')[0];
+  const sep = firstLine.includes(';') ? ';' : ',';
+  // Supprimer BOM si présent
+  const clean = text.replace(/^\uFEFF/,'');
+  const lines = clean.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length < 2){ toast('Fichier vide ou sans données','err'); return; }
+  // Parser en tenant compte des guillemets
+  const rows = lines.map(line=>parseCsvLine(line, sep));
+  parseRows(rows, filename);
+}
+
+function parseCsvLine(line, sep){
+  const result=[]; let cur='', inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'){ inQ=!inQ; }
+    else if(c===sep && !inQ){ result.push(cur.trim()); cur=''; }
+    else { cur+=c; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseRows(rows, filename){
+  const headers=rows[0];
+  const colIdx={};
+  headers.forEach((h,i)=>{ const f=detectCol(h); if(f) colIdx[f]=i; });
+
+  const missing=[];
+  if(colIdx.ref===undefined) missing.push('Référence');
+  if(colIdx.nom===undefined) missing.push('Nom équipement');
+
+  importData=[];
+  rows.slice(1).forEach((row,i)=>{
+    const ref=String(row[colIdx.ref]||'').trim();
+    const nom=String(row[colIdx.nom]||'').trim();
+    if(!ref && !nom) return;
+
+    let eta=String(row[colIdx.eta]||'').trim();
+    const ne=norm(eta);
+    if(ne==='neuf') eta='Neuf';
+    else if(ne==='usage'||ne==='usager'||ne==='usagé') eta='Usagé';
+    else if(ne.includes('repar')) eta='En réparation';
+    else eta='Neuf';
+
+    let emp=String(row[colIdx.emp]||'').trim().toUpperCase();
+    if(!VALID_EMP.includes(emp)) emp='A1';
+
+    importData.push({
+      id:uid(),
+      ref:ref||`IMP-${String(i+1).padStart(3,'0')}`,
+      nom:nom||'(sans nom)',
+      fab:String(row[colIdx.fab]||'').trim(),
+      car:String(row[colIdx.car]||'').trim(),
+      qte:parseInt(row[colIdx.qte])||0,
+      uni:String(row[colIdx.uni]||'Pcs').trim()||'Pcs',
+      eta, emp,
+      obs:String(row[colIdx.obs]||'').trim(),
+      date:Date.now()
+    });
+  });
+
+  const ir=document.getElementById('imp-result');
+  ir.style.display='block';
+
+  // Résumé mapping
+  const mapHtml=Object.entries(COL_ALIASES).map(([f])=>{
+    const found=colIdx[f]!==undefined;
+    const lbl={ref:'Référence',nom:'Nom',fab:'Fabricant',car:'Caract.',qte:'Quantité',uni:'Unité',eta:'État',emp:'Emplacement',obs:'Observations'}[f];
+    return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:3px;font-size:11px;background:${found?'var(--gbg)':'var(--surf2)'};color:${found?'var(--green)':'var(--mut)'};border:1px solid ${found?'rgba(34,197,94,.3)':'var(--bdr)'}">
+      ${found?'✓':'—'} ${lbl}
+    </span>`;
+  }).join('');
+
+  document.getElementById('imp-info').innerHTML=`
+    <div style="font-size:12px;margin-bottom:8px">
+      <strong style="color:var(--txt)">📄 ${filename}</strong> — <span style="color:var(--mut)">${importData.length} ligne(s) détectée(s)</span>
+    </div>
+    <div style="margin-bottom:8px">${mapHtml}</div>
+    ${missing.length?`<div style="background:var(--rbg);border:1px solid rgba(239,68,68,.3);border-radius:4px;padding:8px;font-size:11px;color:var(--red)">⚠ Colonnes manquantes : ${missing.join(', ')}</div>`:''}
+  `;
+
+  if(importData.length>0){
+    document.getElementById('imp-prev-wrap').style.display='block';
+    document.getElementById('imp-title').textContent=`Aperçu — ${importData.length} équipement(s)`;
+    document.getElementById('imp-tb').innerHTML=importData.slice(0,15).map(e=>`<tr>
+      <td><code style="color:var(--acc)">${e.ref}</code></td>
+      <td>${e.nom}</td><td style="color:var(--mut)">${e.fab||'—'}</td>
+      <td style="color:var(--mut);font-size:11px">${e.car||'—'}</td>
+      <td>${e.qte}</td><td>${etBadge(e.eta)}</td>
+      <td><span class="b be">${e.emp}</span></td>
+    </tr>`).join('')+(importData.length>15?`<tr><td colspan="7" style="text-align:center;color:var(--mut);padding:6px">... et ${importData.length-15} autre(s)</td></tr>`:'');
+    const act=document.getElementById('imp-act');
+    act.style.display='flex';
+    document.getElementById('btn-iadd').textContent=`＋ Ajouter ${importData.length} équipement(s)`;
+    document.getElementById('btn-irep').textContent=`↺ Remplacer tout (${importData.length})`;
+  }
+}
+
+function doImport(mode){
+  if(!importData.length){ toast('Aucune donnée','err'); return; }
+  if(mode==='replace'){
+    if(!confirm(`Remplacer TOUT l'inventaire (${db.length} équipements) par les ${importData.length} importés ?`)) return;
+    db=importData.map(e=>({...e}));
+    saveDB(); renderKPI();
+    toast(`Import : ${importData.length} équipements chargés`,'ok');
+  } else {
+    let added=0, skip=0;
+    importData.forEach(e=>{ if(db.find(x=>x.ref===e.ref)) skip++; else { db.push({...e}); added++; } });
+    saveDB(); renderKPI();
+    toast(`Import : ${added} ajouté(s), ${skip} doublon(s) ignoré(s)`,'ok');
+  }
+  resetImport();
+}
+
+function resetImport(){
+  importData=[];
+  document.getElementById('imp-result').style.display='none';
+  document.getElementById('imp-prev-wrap').style.display='none';
+  document.getElementById('imp-info').innerHTML='';
+  document.getElementById('imp-tb').innerHTML='';
+  document.getElementById('imp-act').style.display='none';
+  document.getElementById('fi').value='';
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function etBadge(eta){
+  const m={'Neuf':'bn','Usagé':'bu','En réparation':'bk'};
+  return `<span class="b ${m[eta]||'b'}">${eta}</span>`;
+}
+function openM(id){ document.getElementById(id).classList.add('on'); }
+function closeM(id){ document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) o.classList.remove('on'); }));
+
+let _tt;
+function toast(msg, type='info'){
+  const t=document.getElementById('toast');
+  const ico={ok:'✓',err:'✕',info:'ℹ'};
+  const col={ok:'var(--green)',err:'var(--red)',info:'var(--blue)'};
+  t.innerHTML=`<span style="color:${col[type]};font-weight:800;font-size:14px">${ico[type]}</span> ${msg}`;
+  t.style.borderColor=col[type];
+  t.classList.add('on');
+  clearTimeout(_tt); _tt=setTimeout(()=>t.classList.remove('on'),3500);
+}
+
+// ══════════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════════
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('btn-install').style.display='flex';
+  toast('📲 Appuyer sur "Installer" pour ajouter GestoMaint à votre écran d\'accueil','info');
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('btn-install').style.display='none';
+  deferredPrompt=null;
+  toast('Application installée sur votre écran d\'accueil ✓','ok');
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(c=>{ deferredPrompt=null; });
+  } else {
+    go('install', document.querySelectorAll('.nb')[6]);
+  }
+}
+
+// ══════════════════════════════════════════
+// SERVICE WORKER (inline blob)
+// ══════════════════════════════════════════
+if('serviceWorker' in navigator){
+  const swCode=`
+self.addEventListener('install',()=>self.skipWaiting());
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{
+  if(e.request.url.startsWith('chrome-extension')) return;
+  e.respondWith(
+    caches.open('gm-cache-v1').then(cache=>
+      cache.match(e.request).then(cached=>
+        cached || fetch(e.request).then(resp=>{ cache.put(e.request,resp.clone()); return resp; })
+          .catch(()=>cached)
+      )
+    )
+  );
+});`;
+  try {
+    const blob=new Blob([swCode],{type:'text/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob),{scope:'./'})
+      .catch(()=>{});
+  } catch(e){}
+}
+
+// Manifest dynamique
+try {
+  const manifest={
+    name:'GestoMaint — Inventaire Maintenance',
+    short_name:'GestoMaint',
+    description:'Gestion inventaire magasin maintenance industrielle',
+    start_url:'./',display:'standalone',
+    background_color:'#0d1117',theme_color:'#F97316',
+    orientation:'any',lang:'fr',
+    icons:[
+      {src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdviIZAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH6AQUBgsFpNwK0gAAAB1pVFh0Q29tbWVudAAAAAAAQ3JlYXRlZCB3aXRoIEdJTVBkLmUHAAAA7klEQVR42u3BMQEAAADCoPVP7WsIoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABvBhgAAQAAAV0AAAAASUVORK5CYII=',
+       sizes:'192x192',type:'image/png',purpose:'any maskable'},
+    ]
+  };
+  const mblob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+  const link=document.createElement('link');
+  link.rel='manifest'; link.href=URL.createObjectURL(mblob);
+  document.head.appendChild(link);
+} catch(e){}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+updateHeader();
+renderKPI();
+</script>
+</body>
+</html>
